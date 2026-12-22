@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiran Shinde | Profile Card</title>
+<style>
+:root{--bg:#dfe7f4;--bg2:#b9c8e2;--card:#fbfcff;--text:#14213a;--muted:#56637d;--a:#24457f;--felt:#355a99;--line:rgba(36,69,127,.14);color-scheme:light}
+:root[data-theme=dark]{--bg:#111d35;--bg2:#070c18;--card:#14213a;--text:#eef2fa;--muted:#a9b6d0;--a:#b9c9ea;--felt:#1c3161;--line:rgba(185,201,234,.08);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{height:100vh;height:100dvh;overflow:hidden;color:var(--text);font-family:Georgia,"Times New Roman",serif;line-height:1.5;background:radial-gradient(circle at 50% 50%,var(--felt),#14213a 120%);border:12px solid #0c1428;box-shadow:inset 0 0 0 2px #aab4c4}
+:root:not([data-theme=dark]) body{background:radial-gradient(circle at 50% 50%,#e8eefa,#9fb3d8)}
+button{font:inherit;color:inherit;cursor:pointer;background:var(--card);border:1px solid var(--a);border-radius:8px;min-height:44px;padding:8px 18px;box-shadow:inset 0 0 0 3px var(--card),inset 0 0 0 4px var(--line)}
+:focus-visible{outline:3px solid var(--a);outline-offset:3px}
+
+/* Theme switch shaped like a small playing card */
+#theme{position:fixed;top:14px;right:14px;z-index:5;width:46px;height:64px;padding:0;font-size:1.5rem;box-shadow:inset 0 0 0 4px var(--card),inset 0 0 0 5px var(--a),0 6px 14px rgba(0,0,0,.3)}
+
+.stage{--R:clamp(230px,62vw,430px);--w:min(370px,calc(100vw - 48px));position:absolute;inset:0;perspective:1600px}
+.back-art{border:0;border-radius:22px;padding:0;background:repeating-radial-gradient(circle,transparent 0 14px,rgba(190,202,220,.18) 14px 16px),#14213a;box-shadow:inset 0 0 0 12px #14213a,inset 0 0 0 14px #aab4c4,0 0 0 3px #aab4c4,0 24px 30px rgba(0,0,0,.45);display:grid;place-items:center;color:#dbe2ee}
+.back-art b{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:#14213a;border:2px solid #aab4c4;box-shadow:0 0 0 10px #14213a,0 0 0 12px #aab4c4;font:400 5.5rem/1 Georgia,serif}
+
+/* Cards sit on a big circle whose centre is below the screen */
+.pc,#holder{position:absolute;left:50%;top:60%;width:var(--w);margin-left:calc(var(--w) / -2);margin-top:calc(var(--h,560px) / -2)}
+.pc{height:var(--h,560px);pointer-events:none;transform:translateY(var(--R)) rotate(calc(var(--a) - 220deg)) translateY(calc(-1 * var(--R))) scale(var(--k,.3));transition:transform 3.2s cubic-bezier(.25,.7,.25,1),opacity .9s}
+#holder{z-index:2;transform-style:preserve-3d;transform:translateY(var(--R)) rotate(-220deg) translateY(calc(-1 * var(--R))) translateY(0px) rotateY(180deg) scale(var(--k,.3));transition:transform 3.2s cubic-bezier(.25,.7,.25,1)}
+.dealt .pc{transform:translateY(var(--R)) rotate(var(--a)) translateY(calc(-1 * var(--R))) scale(var(--k,.3))}
+.dealt #holder{transform:translateY(var(--R)) rotate(0deg) translateY(calc(-1 * var(--R))) translateY(0px) rotateY(180deg) scale(var(--k,.3))}
+.ready #holder{transition:transform .9s cubic-bezier(.4,0,.2,1);transform:translateY(var(--R)) rotate(0deg) translateY(calc(-1 * var(--R))) translateY(-34px) rotateY(180deg) scale(calc(var(--k,.3) * 1.15))}
+.ready.open #holder{transform:translateY(var(--R)) rotate(0deg) translateY(calc(-1 * var(--R))) translateY(-10vh) rotateY(0deg) scale(var(--fit,1))}
+.open .pc{opacity:.2}
+#hint{position:fixed;left:0;right:0;bottom:22px;text-align:center;pointer-events:none}
+#cover{position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.open #cover{pointer-events:none}
+#card{perspective:5000px;backface-visibility:hidden;-webkit-backface-visibility:hidden;cursor:pointer}
+.inner{display:grid;transform-style:preserve-3d;transition:transform .7s}
+.flipped .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--card);border-radius:22px;padding:44px 30px 36px;box-shadow:inset 0 0 0 10px var(--card),inset 0 0 0 11px var(--a),0 24px 40px rgba(0,0,0,.35);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.side{transform:rotateY(180deg)}
+.face::before,.face::after{content:"A\A♠";white-space:pre;position:absolute;top:20px;left:22px;line-height:1.05;color:var(--a)}
+.face::after{top:auto;left:auto;bottom:20px;right:22px;transform:rotate(180deg)}
+.avatar{width:80px;height:80px;border-radius:50%;display:grid;place-items:center;background:#14213a;color:#dbe2ee;font-size:1.6rem;box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--a);margin-bottom:14px}
+h1{font-weight:400;font-size:2.1rem}
+h2{font-weight:400;font-size:1.6rem;margin-bottom:14px}
+.muted{color:var(--muted);margin:10px 0}
+ul{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:18px}
+li{border:1px solid var(--a);border-radius:6px;padding:3px 9px;font-size:.88rem}
+.skills li::before{content:"♦ ";color:var(--a)}
+.face button{width:100%;margin-top:8px}
+.face .turn{margin-top:auto}
+.project{display:block;width:100%;color:inherit;text-decoration:none;border:1px solid var(--a);border-radius:8px;padding:12px;margin-bottom:12px}
+.project span{display:block;font-size:.9rem;color:var(--muted)}
+
+dialog{margin:auto;width:min(400px,calc(100% - 24px));max-height:92vh;overflow:auto;text-align:center;color:var(--text);background:var(--card);border:2px solid var(--a);border-radius:22px;padding:24px}
+dialog::backdrop{background:rgba(7,12,24,.75)}
+.calls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.calls button{font-size:.85rem;padding:6px}
+.path{flex-wrap:nowrap;gap:3px}
+.path li{flex:1 1 auto;font-size:clamp(.6rem,2.7vw,.74rem);padding:7px 1px}
+.path li.on{background:#24457f;color:#fff}
+pre{text-align:left;font-size:.8rem;white-space:pre-wrap;border:1px solid var(--a);border-radius:8px;padding:12px;min-height:11em;margin-bottom:12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Greeting, and only five cards left on the table */
+#greet{position:fixed;z-index:3;left:16px;right:16px;top:clamp(80px,11vh,120px);text-align:center;pointer-events:none;transition:opacity .5s}
+#greet strong{display:block;font-weight:400;font-size:clamp(1.8rem,6vw,3rem);line-height:1.2}
+#greet span{font-size:clamp(1rem,3.5vw,1.25rem)}
+.open #greet{opacity:0}
+.ready .pc{opacity:.55}
+.ready .pc.extra{opacity:0}
+.ready.open .pc{opacity:.15}
+.ready.open .pc.extra{opacity:0}
+.ready:not(.open) #cover{animation:glow 1.8s ease-in-out infinite alternate}
+@keyframes glow{to{box-shadow:inset 0 0 0 12px #14213a,inset 0 0 0 14px #fff,0 0 0 8px #fff,0 0 70px 24px rgba(190,210,255,.9)}}
+@media(prefers-reduced-motion:reduce){#cover{animation:none!important;box-shadow:0 0 0 12px #fff!important}}
+</style>
+</head>
+<body>
+<button id="theme" type="button"></button>
+
+<p id="greet"><strong>Hello, I’m Kiran.</strong><span>Pick the glowing card to meet me.</span></p>
+<main class="stage">
+  <div id="holder">
+    <div id="card" inert>
+      <div class="inner">
+        <section class="face">
+          <div class="avatar" aria-hidden="true">KS</div>
+          <h1>Kiran Shinde</h1>
+          <p>Java Backend Developer</p>
+          <p class="muted">I like building the part of an app you don't see: the APIs, the logins and the data.</p>
+          <ul class="skills" aria-label="Technical skills"><li>Java &amp; Spring Boot</li><li>React.js</li><li>MySQL</li></ul>
+          <button class="turn" type="button">See my projects</button>
+          <button id="trace-open" type="button">Trace a request</button>
+        </section>
+        <section class="face side" inert>
+          <h2>My projects</h2>
+          <a class="project" href="https://github.com/kiranshinde24/insurance-management-system" target="_blank" rel="noopener">Insurance management system<span>Java, Spring Boot, MySQL</span></a>
+          <a class="project" href="https://cure-buddy.vercel.app" target="_blank" rel="noopener">CureBuddy<span>Doctor appointments, React.js</span></a>
+          <button class="turn" type="button">Back to profile</button>
+        </section>
+      </div>
+    </div>
+    <button id="cover" class="back-art" type="button" inert aria-label="Pick this card to see my profile"><b>♠&#65038;</b></button>
+  </div>
+</main>
+<p id="hint" aria-live="polite">Dealing…</p>
+
+<dialog id="trace" aria-labelledby="trace-title">
+  <h2 id="trace-title">Behind the scenes</h2>
+  <p class="muted">Pick a request and watch it travel through a backend. This is a simulation.</p>
+  <div class="calls">
+    <button type="button" data-call="skills">GET /skills</button>
+    <button type="button" data-call="projects">GET /projects</button>
+    <button type="button" data-call="education">GET /education</button>
+    <button type="button" data-call="secret">GET /password</button>
+  </div>
+  <ul class="path" aria-label="Request path"><li>Client</li><li>Security</li><li>Controller</li><li>Service</li><li>Database</li></ul>
+  <pre id="out" aria-live="polite">Waiting for a request…</pre>
+  <button id="close" type="button">Close</button>
+</dialog>
+
+<script>
+const $=s=>document.querySelector(s), root=document.documentElement;
+const card=$("#card"), cover=$("#cover"), faces=document.querySelectorAll(".face");
+
+// Flip between profile and projects
+function turn(flipped){
+  card.classList.toggle("flipped",flipped);
+  faces[0].inert=flipped; faces[1].inert=!flipped;
+}
+// Pick the card up, or put it back with the same motion in reverse
+function pick(open){
+  if(!open)turn(false);
+  document.body.classList.toggle("open",open);
+  card.inert=!open; cover.inert=open;
+  $("#hint").textContent=open?"Click the card to put it back.":"";
+}
+cover.onclick=e=>{e.stopPropagation();pick(true)};
+card.onclick=e=>{if(!e.target.closest("a,button"))pick(false)};
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#trace").open)pick(false)});
+document.querySelectorAll(".turn").forEach(b=>b.onclick=()=>turn(!card.classList.contains("flipped")));
+
+// Trace a request (simulation)
+const REPLIES={
+  skills:{stack:["Java & Spring Boot","React.js","MySQL"]},
+  projects:{projects:["Insurance management system","CureBuddy"]},
+  education:{degree:"B.Tech, Computer Engineering",college:"MIT Academy of Engineering, Pune"},
+  secret:{error:"Access denied by the security layer."}
+};
+const steps=document.querySelectorAll(".path li");
+let timers=[];
+const stop=()=>{timers.forEach(clearTimeout);timers=[];steps.forEach(s=>s.classList.remove("on"))};
+function send(name){
+  stop();
+  const blocked=name==="secret", last=blocked?1:steps.length-1;
+  $("#out").textContent="Sending…";
+  for(let i=0;i<=last;i++)timers.push(setTimeout(()=>steps[i].classList.add("on"),i*350));
+  timers.push(setTimeout(()=>{
+    $("#out").textContent=(blocked?"403 Forbidden":"200 OK")+"\n\n"+JSON.stringify(REPLIES[name],null,2);
+  },(last+1)*350));
+}
+document.querySelectorAll("[data-call]").forEach(b=>b.onclick=()=>send(b.dataset.call));
+$("#trace-open").onclick=()=>$("#trace").showModal();
+$("#close").onclick=()=>$("#trace").close();
+$("#trace").onclose=()=>{stop();$("#out").textContent="Waiting for a request…"};
+
+// Light and dark mode
+function setTheme(t){
+  root.dataset.theme=t;
+  $("#theme").textContent=t==="dark"?"\u2600\uFE0E":"\u263E\uFE0E";
+  $("#theme").setAttribute("aria-label",t==="dark"?"Switch to light mode":"Switch to dark mode");
+}
+let saved;try{saved=localStorage.getItem("theme")}catch(e){}
+setTheme(saved||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));
+$("#theme").onclick=()=>{
+  const t=root.dataset.theme==="dark"?"light":"dark";setTheme(t);
+  try{localStorage.setItem("theme",t)}catch(e){}
+};
+
+// Build the other 8 cards, one every 40 degrees around the circle
+const stage=$(".stage");
+for(let i=1;i<9;i++){
+  const c=document.createElement("div");
+  c.className="pc back-art"+(i>1&&i<8?" extra":""); c.setAttribute("aria-hidden","true");
+  c.style.setProperty("--a",i*40+"deg");
+  c.innerHTML="<b>\u2660\uFE0E</b>";
+  stage.prepend(c);
+}
+// Keep all cards the same shape, and fit the open card on the screen
+function fit(){
+  const w=card.offsetWidth, h=card.offsetHeight;
+  stage.style.setProperty("--h",h+"px");
+  stage.style.setProperty("--k",Math.min(.34,120/w));
+  stage.style.setProperty("--fit",Math.min(1,(innerHeight-110)/h));
+}
+addEventListener("resize",fit);
+fit();
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+setTimeout(()=>document.body.classList.add("dealt"),100);
+setTimeout(()=>{
+  document.body.classList.add("ready");
+  cover.inert=false;
+  $("#hint").textContent="";
+},calm?150:3400);
+</script>
+</body>
+</html>
